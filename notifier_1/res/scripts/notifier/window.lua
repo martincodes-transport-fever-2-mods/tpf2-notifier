@@ -36,6 +36,22 @@ end
 
 local function icon(file) return api.gui.comp.ImageView.new(file) end
 
+-- A plain and a red text. The game colours a text for sure only if it has its
+-- name from the start, so the one that fits is shown instead of renaming
+local function addTexts(layout, plain, red)
+	layout:addItem(text(plain))
+	local marked = text(red)
+	marked:setName("NotifierImportant")
+	layout:addItem(marked)
+end
+
+local function show(plain, red, important, value)
+	local name = important and red or plain
+	byId(name):setText(value)
+	byId(plain):setVisible(not important, false)
+	byId(red):setVisible(important, false)
+end
+
 local function createEntry()
 	local bar = api.gui.util.getById("gameInfo")
 	-- Not built yet: try again next frame
@@ -100,7 +116,7 @@ local function addRow(i)
 	local row = api.gui.layout.BoxLayout.new("HORIZONTAL")
 	row:addItem(button("tick" .. i, text("mark" .. i, "OK"), _("nf_confirm"), { "tick", i }))
 	row:addItem(button("jump" .. i, icon("ui/button/xxsmall/locate.tga"), _("nf_jump"), { "jump", i }))
-	row:addItem(text("text" .. i))
+	addTexts(row, "text" .. i, "alert" .. i)
 	local comp = api.gui.comp.Component.new("NotifierRow")
 	comp:setId(ID .. "row" .. i)
 	comp:setLayout(row)
@@ -130,10 +146,8 @@ local function fill(state)
 		shown[i] = item
 		byId("row" .. i):setVisible(item ~= nil, false)
 		if item then
-			byId("text" .. i):setText(item.sender .. ": " .. _("nf_level_" .. item.level) .. "  ·  " .. when(item)
-				.. "\n" .. item.text)
-			-- important ones in red, like the entry in the bar
-			byId("text" .. i):setName(item.level == "important" and "NotifierImportant" or "NotifierText")
+			show("text" .. i, "alert" .. i, item.level == "important",
+				item.sender .. ": " .. _("nf_level_" .. item.level) .. "  ·  " .. when(item) .. "\n" .. item.text)
 			byId("jump" .. i):setVisible(item.action == true
 				or item.entity ~= nil and api.engine.entityExists(item.entity), false)
 			byId("tick" .. i):setVisible(item.level ~= "info", false)
@@ -163,7 +177,7 @@ local function popup(item)
 	if not win then
 		-- Built like the list: only there does the red background show
 		local row = api.gui.layout.BoxLayout.new("HORIZONTAL")
-		row:addItem(text("popupText"))
+		addTexts(row, "popupText", "popupAlert")
 		local comp = api.gui.comp.Component.new("NotifierRow")
 		comp:setLayout(row)
 		local content = api.gui.comp.Table.new(1, "NONE")
@@ -174,8 +188,8 @@ local function popup(item)
 		win:addHideOnCloseHandler()
 		win:setPosition(1450, 80)
 	end
-	byId("popupText"):setText(item.sender .. "  ·  " .. (item.clock or "") .. "\n" .. item.text)
-	byId("popupText"):setName(item.level == "important" and "NotifierImportant" or "NotifierText")
+	show("popupText", "popupAlert", item.level == "important",
+		item.sender .. "  ·  " .. (item.clock or "") .. "\n" .. item.text)
 	win:setVisible(true, false)
 	popupUntil = os.time() + POPUP_SECONDS
 end
