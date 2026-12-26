@@ -172,25 +172,42 @@ local function toggleWindow(open)
 	end
 end
 
-local function popup(item)
-	local win = byId("popup")
-	if not win then
-		-- Built like the list: only there does the red background show
-		local row = api.gui.layout.BoxLayout.new("HORIZONTAL")
-		addTexts(row, "popupText", "popupAlert")
-		local comp = api.gui.comp.Component.new("NotifierRow")
-		comp:setLayout(row)
-		local content = api.gui.comp.Table.new(1, "NONE")
-		add(content, comp)
-		add(content, button("popupOpen", text("popupOpenLabel", _("nf_open")), nil, { "open" }))
-		win = api.gui.comp.Window.new(_("nf_button"), content)
-		win:setId(ID .. "popup")
-		win:addHideOnCloseHandler()
-		win:setPosition(1450, 80)
+-- Not a window: a new window closes all others the player has not pinned. The game's
+-- exclamation mark sits in a layout with free positions over the whole screen
+local function createPopup()
+	local mark = api.gui.util.getById("menu.warningsButton")
+	local layout = mark and mark:getParent():getLayout()
+	if not layout then return nil end
+	-- Built like the list: only there does the red background show
+	local row = api.gui.layout.BoxLayout.new("HORIZONTAL")
+	addTexts(row, "popupText", "popupAlert")
+	local comp = api.gui.comp.Component.new("NotifierRow")
+	comp:setLayout(row)
+	local buttons = api.gui.layout.BoxLayout.new("HORIZONTAL")
+	buttons:addItem(button("popupOpen", text("popupOpenLabel", _("nf_open")), nil, { "open" }))
+	buttons:addItem(button("popupClose", text("popupCloseLabel", "X"), nil, { "dismiss" }))
+	local bar = api.gui.comp.Component.new("NotifierRow")
+	bar:setLayout(buttons)
+	local content = api.gui.layout.BoxLayout.new("VERTICAL")
+	content:addItem(comp)
+	content:addItem(bar)
+	local box = api.gui.comp.Component.new("NotifierPopup")
+	box:setId(ID .. "popup")
+	box:setLayout(content)
+	layout:addItem(box)
+	-- 0 to 1: left to right and top to bottom
+	for i = 0, layout:getNumItems() - 1 do
+		if layout:getItem(i):getId() == ID .. "popup" then layout:setAlignment(i, 0.985, 0.08) end
 	end
+	return box
+end
+
+local function popup(item)
+	local box = byId("popup") or createPopup()
+	if not box then return end
 	show("popupText", "popupAlert", item.level == "important",
 		item.sender .. "  ·  " .. (item.clock or "") .. "\n" .. item.text)
-	win:setVisible(true, false)
+	box:setVisible(true, false)
 	popupUntil = os.time() + POPUP_SECONDS
 end
 
@@ -224,6 +241,8 @@ local function carryOut(action)
 	local what, arg = action[1], action[2]
 	if what == "toggle" then
 		toggleWindow()
+	elseif what == "dismiss" then
+		byId("popup"):setVisible(false, false)
 	elseif what == "open" then
 		byId("popup"):setVisible(false, false)
 		toggleWindow(true)

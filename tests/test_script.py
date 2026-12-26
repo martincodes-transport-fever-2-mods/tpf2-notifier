@@ -29,12 +29,24 @@ local function widget(a)
 	function t:addItem(x) table.insert(self.items, x) end
 	function t:addHideOnCloseHandler() end
 	function t:setPosition() end
+	function t:getId() return self.id or "" end
+	function t:getNumItems() return #self.items end
+	function t:getItem(i) return self.items[i + 1] end
+	function t:setAlignment(i, x, y) self.aligned = { self.items[i + 1], x, y } end
 	return t
 end
 local function new() return { new = function(a) return widget(a) end } end
 local bar = widget()
 reg["gameInfo"] = widget()
 reg["gameInfo"].layout = bar
+-- the free layout at the top of the screen that holds the game's exclamation mark
+overlay = widget()
+local top = widget()
+top.layout = overlay
+reg["menu.warningsButton"] = widget()
+reg["menu.warningsButton"].getParent = function() return top end
+overlay:addItem(reg["menu.warningsButton"])
+windows = 0
 now = 0 -- read and set by the second chunk
 game = { interface = { getGameTime = function() return { date = { day = 3, month = 8, year = 2000 } } end } }
 api = {
@@ -44,7 +56,7 @@ api = {
 				focus = function(_, id) focused = id end } end } end,
 			getViewManager = function() return { openWindow = function() end } end,
 		} end },
-		comp = { Table = new(), CheckBox = new(), ScrollArea = new(), TabWidget = new(), TextView = new(), ImageView = new(), Button = new(), Component = new(), Window = new() },
+		comp = { Table = new(), CheckBox = new(), ScrollArea = new(), TabWidget = new(), TextView = new(), ImageView = new(), Button = new(), Component = new(), Window = { new = function(a) windows = windows + 1; return widget(a) end } },
 		layout = { BoxLayout = new() },
 	},
 	cmd = { sendCommand = function(c) sent[#sent + 1] = c end,
@@ -95,9 +107,18 @@ local function arrive(key, level, source)
 	return get("popup") ~= nil and get("popup"):isVisible()
 end
 assert(not arrive(20, "normal"))
+-- a window would close every window of the player that is not pinned
+local before = windows
 assert(arrive(21, "important") and get("popupAlert").text:find("^s  ·  %d%d:%d%d\np21$") and get("popupAlert"):isVisible())
 engine.handleEvent("x", "notifier", "setting", { level = "normal", on = true })
 assert(arrive(22, "normal"))
+assert(windows == before, "the pop-up is a window")
+assert(overlay.aligned[1] == get("popup") and overlay.aligned[2] > 0.9 and overlay.aligned[3] < 0.2)
+assert(#overlay.items == 2, "built once")
+get("popupClose").click(); frame(); assert(not get("popup"):isVisible())
+assert(arrive(25, "important")); get("popupOpen").click(); frame()
+assert(not get("popup"):isVisible() and get("window"):isVisible())
+engine.handleEvent("x", "notifier", "remove", { source = "s", key = 25 })
 engine.handleEvent("x", "notifier", "setting", { source = "s", on = false })
 assert(not arrive(23, "important") and arrive(24, "important", "t"))
 for key = 20, 24 do engine.handleEvent("x", "notifier", "remove", { source = key == 24 and "t" or "s", key = key }) end
