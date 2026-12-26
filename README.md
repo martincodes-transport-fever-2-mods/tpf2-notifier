@@ -1,6 +1,6 @@
-# Notifier
+# Notification Center
 
-A mod for Transport Fever 2: one place for messages from mods. An entry "Notifier" in the bottom bar shows how many are open and turns red for important ones; its window takes you to the place concerned.
+A mod for Transport Fever 2: one place for messages from mods. An entry "Notification Center" in the bottom bar shows how many are open and turns red for important ones; its window takes you to the place concerned.
 
 ![Notifier entry in the bottom bar, red because of an important message](docs/bar.png)
 
@@ -16,7 +16,7 @@ The pictures show the game in German with example messages; the mod is translate
 
 ## For mod authors
 
-Send messages with a script event. No dependency is needed: without the Notifier the event does nothing. `game.config.notifier` is set when it is active, so you can keep your own display otherwise.
+Send messages with a script event. No dependency is needed: without the Notification Center the event does nothing. `game.config.notifier` is set when it is active, so you can keep your own display otherwise.
 
 ```lua
 -- from the UI state (guiUpdate, button clicks)
@@ -32,7 +32,7 @@ api.cmd.sendCommand(api.cmd.make.sendScriptEvent("my_mod.lua", "notifier", "post
 
 In the engine state use `game.interface.sendScriptEvent("notifier", "post", message)`.
 
-**Callback:** when the player presses the jump button or ticks it off, the Notifier sends a script event your engine script receives in `handleEvent`: id `notifier.reply`, name `clicked` or `confirmed`, param `{ source, key }`. Set `action = true` on a message to get the button even without an entity, and do whatever fits in your mod.
+**Callback:** when the player presses the jump button or ticks it off, the Notification Center sends a script event your engine script receives in `handleEvent`: id `notifier.reply`, name `clicked` or `confirmed`, param `{ source, key }`. Set `action = true` on a message to get the button even without an entity, and do whatever fits in your mod.
 
 | name | parameter | effect |
 |---|---|---|
