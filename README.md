@@ -30,7 +30,7 @@ api.cmd.sendCommand(api.cmd.make.sendScriptEvent("my_mod.lua", "notifier", "post
 }))
 ```
 
-In the engine state use `game.interface.sendScriptEvent("notifier", "post", message)`.
+The same call works in the UI and in the engine state (`game.interface.sendScriptEvent` does not exist in the engine).
 
 **Callback:** when the player presses the jump button or ticks it off, the Notification Center sends a script event your engine script receives in `handleEvent`: id `notifier.reply`, name `clicked` or `confirmed`, param `{ source, key }`. Set `action = true` on a message to get the button even without an entity, and do whatever fits in your mod.
 
