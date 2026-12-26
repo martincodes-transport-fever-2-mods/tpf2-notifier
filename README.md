@@ -2,6 +2,18 @@
 
 A mod for Transport Fever 2: one place for messages from mods. An entry "Notifier" in the bottom bar shows how many are open and turns red for important ones; its window takes you to the place concerned.
 
+![Notifier entry in the bottom bar, red because of an important message](docs/bar.png)
+
+![Window with the messages, important ones on top in red](docs/messages.png)
+
+The pictures show the game in German with example messages; the mod is translated into 13 languages.
+
+**Pop-ups:** by default only important messages pop up. In the settings you choose for which levels and from which mods.
+
+![Pop-up of a new message](docs/popup.png)
+
+![Settings: pop-ups by level and by mod](docs/settings.png)
+
 ## For mod authors
 
 Send messages with a script event. No dependency is needed: without the Notifier the event does nothing. `game.config.notifier` is set when it is active, so you can keep your own display otherwise.
